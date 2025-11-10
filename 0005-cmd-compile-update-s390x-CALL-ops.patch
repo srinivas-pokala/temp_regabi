@@ -1,0 +1,73 @@
+From a8d5c0632859d23f57df56276f22151d998797cc Mon Sep 17 00:00:00 2001
+From: Srinivas Pokala <Pokala.Srinivas@ibm.com>
+Date: Thu, 10 Jul 2025 06:17:12 +0200
+Subject: [PATCH 05/13] cmd/compile: update s390x CALL* ops
+
+This CL allow the CALL ops to take variable no of arguments.
+---
+ src/cmd/compile/internal/ssa/_gen/S390XOps.go | 8 ++++----
+ src/cmd/compile/internal/ssa/opGen.go         | 8 ++++----
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/src/cmd/compile/internal/ssa/_gen/S390XOps.go b/src/cmd/compile/internal/ssa/_gen/S390XOps.go
+index 10d88a9c36..9e67a06ce8 100644
+--- a/src/cmd/compile/internal/ssa/_gen/S390XOps.go
++++ b/src/cmd/compile/internal/ssa/_gen/S390XOps.go
+@@ -484,10 +484,10 @@ func init() {
+ 
+ 		{name: "CLEAR", argLength: 2, reg: regInfo{inputs: []regMask{ptr, 0}}, asm: "CLEAR", aux: "SymValAndOff", typ: "Mem", clobberFlags: true, faultOnNilArg0: true, symEffect: "Write"},
+ 
+-		{name: "CALLstatic", argLength: 1, reg: regInfo{clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true},                                                // call static function aux.(*obj.LSym).  arg0=mem, auxint=argsize, returns mem
+-		{name: "CALLtail", argLength: 1, reg: regInfo{clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true, tailCall: true},                                  // tail call static function aux.(*obj.LSym).  arg0=mem, auxint=argsize, returns mem
+-		{name: "CALLclosure", argLength: 3, reg: regInfo{inputs: []regMask{ptrsp, buildReg("R12"), 0}, clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true}, // call function via closure.  arg0=codeptr, arg1=closure, arg2=mem, auxint=argsize, returns mem
+-		{name: "CALLinter", argLength: 2, reg: regInfo{inputs: []regMask{ptr}, clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true},                         // call fn by pointer.  arg0=codeptr, arg1=mem, auxint=argsize, returns mem
++		{name: "CALLstatic", argLength: -1, reg: regInfo{clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true},                                                // call static function aux.(*obj.LSym).  last arg=mem, auxint=argsize, returns mem
++		{name: "CALLtail", argLength: -1, reg: regInfo{clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true, tailCall: true},                                  // tail call static function aux.(*obj.LSym).  last arg=mem, auxint=argsize, returns mem
++		{name: "CALLclosure", argLength: -1, reg: regInfo{inputs: []regMask{ptrsp, buildReg("R12"), 0}, clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true}, // call function via closure.  arg0=codeptr, arg1=closure, last arg=mem, auxint=argsize, returns mem
++		{name: "CALLinter", argLength: -1, reg: regInfo{inputs: []regMask{ptr}, clobbers: callerSave}, aux: "CallOff", clobberFlags: true, call: true},                         // call fn by pointer.  arg0=codeptr, last arg=mem, auxint=argsize, returns mem
+ 
+ 		// (InvertFlags (CMP a b)) == (CMP b a)
+ 		// InvertFlags is a pseudo-op which can't appear in assembly output.
+diff --git a/src/cmd/compile/internal/ssa/opGen.go b/src/cmd/compile/internal/ssa/opGen.go
+index c30f312c3a..1210a7777a 100644
+--- a/src/cmd/compile/internal/ssa/opGen.go
++++ b/src/cmd/compile/internal/ssa/opGen.go
+@@ -38505,7 +38505,7 @@ var opcodeTable = [...]opInfo{
+ 	{
+ 		name:         "CALLstatic",
+ 		auxType:      auxCallOff,
+-		argLen:       1,
++		argLen:       -1,
+ 		clobberFlags: true,
+ 		call:         true,
+ 		reg: regInfo{
+@@ -38515,7 +38515,7 @@ var opcodeTable = [...]opInfo{
+ 	{
+ 		name:         "CALLtail",
+ 		auxType:      auxCallOff,
+-		argLen:       1,
++		argLen:       -1,
+ 		clobberFlags: true,
+ 		call:         true,
+ 		tailCall:     true,
+@@ -38526,7 +38526,7 @@ var opcodeTable = [...]opInfo{
+ 	{
+ 		name:         "CALLclosure",
+ 		auxType:      auxCallOff,
+-		argLen:       3,
++		argLen:       -1,
+ 		clobberFlags: true,
+ 		call:         true,
+ 		reg: regInfo{
+@@ -38540,7 +38540,7 @@ var opcodeTable = [...]opInfo{
+ 	{
+ 		name:         "CALLinter",
+ 		auxType:      auxCallOff,
+-		argLen:       2,
++		argLen:       -1,
+ 		clobberFlags: true,
+ 		call:         true,
+ 		reg: regInfo{
+-- 
+2.39.3
+

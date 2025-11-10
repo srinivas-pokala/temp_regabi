@@ -1,0 +1,55 @@
+From 04a367d9540c3270324ac00063577450629bb289 Mon Sep 17 00:00:00 2001
+From: Srinivas Pokala <Pokala.Srinivas@ibm.com>
+Date: Wed, 16 Jul 2025 06:38:31 +0200
+Subject: [PATCH 09/13] cmd/compile, internal/buildcfg: enable regABI on s390x
+
+---
+ src/cmd/compile/internal/ssa/config.go           | 4 ++--
+ src/cmd/compile/internal/ssa/debug_lines_test.go | 2 +-
+ src/internal/buildcfg/exp.go                     | 2 ++
+ 3 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/cmd/compile/internal/ssa/config.go b/src/cmd/compile/internal/ssa/config.go
+index da2b620774..69768c0842 100644
+--- a/src/cmd/compile/internal/ssa/config.go
++++ b/src/cmd/compile/internal/ssa/config.go
+@@ -304,8 +304,8 @@ func NewConfig(arch string, types Types, ctxt *obj.Link, optimize, softfloat boo
+ 		c.registers = registersS390X[:]
+ 		c.gpRegMask = gpRegMaskS390X
+ 		c.fpRegMask = fpRegMaskS390X
+-		//c.intParamRegs = paramIntRegS390X
+-		//c.floatParamRegs = paramFloatRegS390X
++		c.intParamRegs = paramIntRegS390X
++		c.floatParamRegs = paramFloatRegS390X
+ 		c.FPReg = framepointerRegS390X
+ 		c.LinkReg = linkRegS390X
+ 		c.hasGReg = true
+diff --git a/src/cmd/compile/internal/ssa/debug_lines_test.go b/src/cmd/compile/internal/ssa/debug_lines_test.go
+index 79dbd91c2f..5dbfdeb7f6 100644
+--- a/src/cmd/compile/internal/ssa/debug_lines_test.go
++++ b/src/cmd/compile/internal/ssa/debug_lines_test.go
+@@ -45,7 +45,7 @@ func testGoArch() string {
+ 
+ func hasRegisterABI() bool {
+ 	switch testGoArch() {
+-	case "amd64", "arm64", "loong64", "ppc64", "ppc64le", "riscv":
++	case "amd64", "arm64", "loong64", "ppc64", "ppc64le", "riscv", "s390x":
+ 		return true
+ 	}
+ 	return false
+diff --git a/src/internal/buildcfg/exp.go b/src/internal/buildcfg/exp.go
+index fb6b5859e3..771b15110c 100644
+--- a/src/internal/buildcfg/exp.go
++++ b/src/internal/buildcfg/exp.go
+@@ -65,6 +65,8 @@ func ParseGOEXPERIMENT(goos, goarch, goexp string) (*ExperimentFlags, error) {
+ 	case "amd64", "arm64", "loong64", "ppc64le", "ppc64", "riscv64":
+ 		regabiAlwaysOn = true
+ 		regabiSupported = true
++	case "s390x":
++		regabiSupported = true
+ 	}
+ 
+ 	// Older versions (anything before V16) of dsymutil don't handle
+-- 
+2.39.3
+

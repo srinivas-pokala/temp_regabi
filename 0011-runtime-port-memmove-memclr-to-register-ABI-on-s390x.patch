@@ -1,0 +1,58 @@
+From 8c249c7633f2f6d8aa8ff42f0103af5e07dbe821 Mon Sep 17 00:00:00 2001
+From: Srinivas Pokala <Pokala.Srinivas@ibm.com>
+Date: Tue, 7 Oct 2025 11:45:08 +0200
+Subject: [PATCH 11/13] runtime: port memmove, memclr to register ABI on s390x
+
+This allows memmove and memclr to be invoked using the new
+register ABI on s390x.
+---
+ src/runtime/memclr_s390x.s  | 8 ++++++--
+ src/runtime/memmove_s390x.s | 8 +++++++-
+ 2 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/src/runtime/memclr_s390x.s b/src/runtime/memclr_s390x.s
+index 392057565e..919423edf7 100644
+--- a/src/runtime/memclr_s390x.s
++++ b/src/runtime/memclr_s390x.s
+@@ -7,10 +7,14 @@
+ // See memclrNoHeapPointers Go doc for important implementation constraints.
+ 
+ // func memclrNoHeapPointers(ptr unsafe.Pointer, n uintptr)
+-TEXT runtime·memclrNoHeapPointers(SB),NOSPLIT|NOFRAME,$0-16
++TEXT runtime·memclrNoHeapPointers<ABIInternal>(SB),NOSPLIT|NOFRAME,$0-16
++#ifndef GOEXPERIMENT_regabiargs
+ 	MOVD	ptr+0(FP), R4
+ 	MOVD	n+8(FP), R5
+-
++#else
++	MOVD	R2, R4
++	MOVD	R3, R5
++#endif
+ 	CMPBGE	R5, $32, clearge32
+ 
+ start:
+diff --git a/src/runtime/memmove_s390x.s b/src/runtime/memmove_s390x.s
+index f4c2b87d92..28c6a5dab2 100644
+--- a/src/runtime/memmove_s390x.s
++++ b/src/runtime/memmove_s390x.s
+@@ -7,10 +7,16 @@
+ // See memmove Go doc for important implementation constraints.
+ 
+ // func memmove(to, from unsafe.Pointer, n uintptr)
+-TEXT runtime·memmove(SB),NOSPLIT|NOFRAME,$0-24
++TEXT runtime·memmove<ABIInternal>(SB),NOSPLIT|NOFRAME,$0-24
++#ifndef GOEXPERIMENT_regabiargs
+ 	MOVD	to+0(FP), R6
+ 	MOVD	from+8(FP), R4
+ 	MOVD	n+16(FP), R5
++#else
++	MOVD	R4, R5
++	MOVD	R3, R4
++	MOVD	R2, R6
++#endif
+ 
+ 	CMPBEQ	R6, R4, done
+ 
+-- 
+2.39.3
+

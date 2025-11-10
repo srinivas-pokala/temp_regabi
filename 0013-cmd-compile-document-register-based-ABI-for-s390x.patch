@@ -1,0 +1,73 @@
+From 3c104d16d195765e0405e240e630815816e24532 Mon Sep 17 00:00:00 2001
+From: Srinivas Pokala <Pokala.Srinivas@ibm.com>
+Date: Mon, 10 Nov 2025 05:24:10 +0100
+Subject: [PATCH 13/13] cmd/compile: document register-based ABI for s390x
+
+This CL adds the s390x information to the ABI doc.
+
+Updates #40724
+---
+ src/cmd/compile/abi-internal.md | 47 +++++++++++++++++++++++++++++++++
+ 1 file changed, 47 insertions(+)
+
+diff --git a/src/cmd/compile/abi-internal.md b/src/cmd/compile/abi-internal.md
+index 490e1affb7..5d82995ea6 100644
+--- a/src/cmd/compile/abi-internal.md
++++ b/src/cmd/compile/abi-internal.md
+@@ -833,6 +833,53 @@ The riscv64 has Zicsr extension for control and status register (CSR) and
+ treated as scratch register.
+ All bits in CSR are system flags and are not modified by Go.
+ 
++### s390x architecture
++
++The s390x architecture uses R2 – R9 for integer arguments and integer results.
++
++It uses F0 – F15 for floating-point arguments and results.
++
++Registers R20 - R21, R23 – R28, R30 - R31, F16 – F31 are permanent scratch registers.
++
++Special-purpose registers used within Go generated code and Go assembly code
++are as follows:
++
++| Register | Call meaning | Return meaning | Body meaning |
++| --- | --- | --- | --- |
++| R0 | Zero value | Same | Same |
++| R1 | Scratch | Scratch | Scratch |
++| R10, R11 | used by the assembler | Same | Same |
++| R12 | Closure context pointer | Same | Same |
++| R13 | Current goroutine | Same | Same |
++| R14 | Link register | Link register | Scratch |
++| R15 | Stack pointer | Same | Same |
++
++*Rationale*: These register meanings are compatible with Go’s stack-based
++calling convention.
++
++#### Stack layout
++
++The stack pointer, R15, grows down and is aligned to 8 bytes.
++
++A function's stack frame, after the frame is created, is laid out as
++follows:
++
++    +------------------------------+
++    | ... locals ...               |
++    | ... outgoing arguments ...   |
++    | return PC                    | ← R15 points to
++    +------------------------------+ ↓ lower addresses
++
++This stack layout is used by both register-based (ABIInternal) and
++stack-based (ABI0) calling conventions.
++
++The "return PC" is loaded to the link register R14, as part of the
++s390x `BL` operation.
++
++#### Flags
++The s390x architecture maintains a single condition code (CC) field in the Program Status Word (PSW).
++Go-generated code sets and tests this condition code to control conditional branches.
++
+ ## Future directions
+ 
+ ### Spill path improvements
+-- 
+2.39.3
+

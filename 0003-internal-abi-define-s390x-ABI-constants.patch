@@ -1,0 +1,38 @@
+From 65e91dd99af928049210f03bb2fa737e5b7ae312 Mon Sep 17 00:00:00 2001
+From: Srinivas Pokala <Pokala.Srinivas@ibm.com>
+Date: Thu, 10 Jul 2025 06:08:53 +0200
+Subject: [PATCH 03/13] internal/abi: define s390x ABI constants
+
+---
+ src/internal/abi/abi_s390x.go | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+ create mode 100644 src/internal/abi/abi_s390x.go
+
+diff --git a/src/internal/abi/abi_s390x.go b/src/internal/abi/abi_s390x.go
+new file mode 100644
+index 0000000000..428e024bd4
+--- /dev/null
++++ b/src/internal/abi/abi_s390x.go
+@@ -0,0 +1,19 @@
++// Copyright 2021 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build goexperiment.regabiargs
++
++package abi
++
++const (
++	// See abi_generic.go.
++
++	// R2 - R9.
++	IntArgRegs = 8
++
++	// F0 - F15
++	FloatArgRegs =  16
++
++	EffectiveFloatRegSize = 8
++)
+-- 
+2.39.3
+
